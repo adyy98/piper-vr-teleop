@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Control two simulated Piper arms with a VR headset.">
+<title>Piper teleop</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+<script type="importmap">{"imports": {"three": "/web/vendor/three.module.js"}}</script>
+<script type="module" src="/web/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>Piper teleop</h1>
+  <p id="state" role="status"><strong id="state-name">Connecting</strong> <span id="state-reason"></span></p>
+  <dl id="numbers">
+    <div><dt>Recording</dt><dd id="rec">off</dd></div>
+    <div><dt>Scale</dt><dd id="scale">no data</dd></div>
+    <div><dt>Latency</dt><dd id="latency">no data</dd></div>
+  </dl>
+  <label for="mode">View</label>
+  <select id="mode">
+    <option value="immersive-vr">Virtual room</option>
+    <option value="immersive-ar">Passthrough</option>
+  </select>
+  <button id="enter" disabled>Enter VR</button>
+</header>
+<main>
+  <section id="view" aria-label="3D view of the two arms">
+    <canvas id="scene"></canvas>
+    <div id="notes">
+      <p id="task"></p>
+      <p id="note" role="status"></p>
+    </div>
+    <p id="hint">Drag to orbit, right-drag to pan, scroll to zoom, double-click to reset</p>
+  </section>
+  <aside>
+    <section id="headset" hidden>
+      <h2>Open this page on the headset</h2>
+      <p id="headset-why"></p>
+      <h3>USB cable</h3>
+      <p>Run this on the computer, then open <a id="usb-url"></a> in the headset browser.</p>
+      <pre id="usb-command"></pre>
+      <div id="wifi">
+        <h3>Wi-Fi</h3>
+        <p>Open <a id="wifi-url"></a> in the headset browser and accept the certificate warning.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Cameras</h2>
+      <canvas id="preview" width="960" height="480" role="img" aria-label="Overhead camera and the two wrist cameras"></canvas>
+      <p id="preview-empty">No pictures yet</p>
+    </section>
+    <section>
+      <h2>Arms</h2>
+      <dl id="arms">
+        <div><dt>Left</dt><dd id="arm-left">no data</dd></div>
+        <div><dt>Right</dt><dd id="arm-right">no data</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Controls</h2>
+      <table>
+        <tr><th scope="row">Grip, hold</th><td>Move that arm</td></tr>
+        <tr><th scope="row">Trigger</th><td>Close the gripper</td></tr>
+        <tr><th scope="row">A</th><td>Start, or continue after a pause</td></tr>
+        <tr><th scope="row">B</th><td>Pause; hold to go home</td></tr>
+        <tr><th scope="row">X</th><td>Start recording; press again to save</td></tr>
+        <tr><th scope="row">Y</th><td>Send the arms home and put the objects back; discards a running recording</td></tr>
+        <tr><th scope="row">Left stick</th><td>Click: assist mode, now <strong id="assist">no data</strong></td></tr>
+        <tr><th scope="row">Right stick</th><td>Up or down: scale. Click: recentre</td></tr>
+      </table>
+    </section>
+  </aside>
+</main>
+</body>
+</html>

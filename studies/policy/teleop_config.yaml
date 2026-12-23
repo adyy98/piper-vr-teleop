@@ -1,0 +1,109 @@
+timing:
+  physics_hz: 480
+  control_hz: 120
+  record_hz: 30
+scene:
+  task: cubes
+  randomize: 0.03
+  randomize_yaw: 0.2
+  seed: -1
+  arm_height: 0.12
+  arm_spacing: 0.5
+  gripper_kp: 400.0
+  gripper_force: 20.0
+  velocity_feedforward: true
+  friction_band: 0.005
+  home:
+  - 0.0
+  - 1.835
+  - -1.03
+  - 0.0
+  - 0.855
+  - 0.0
+mapping:
+  scale: 1.0
+  scale_min: 0.25
+  scale_max: 2.0
+  grip_on: 0.6
+  grip_off: 0.4
+  gripper_sync: 0.08
+  filter_min_cutoff: 8.0
+  filter_beta: 40.0
+  leash: 0.15
+  leash_angle: 1.2
+  contact_gap: 0.015
+  contact_lag_s: 0.12
+  predict_max_s: 0.015
+  workspace_min:
+  - 0.05
+  - -0.65
+  - 0.02
+  workspace_max:
+  - 0.75
+  - 0.65
+  - 0.6
+assist:
+  mode: cue
+  range: 0.12
+  tolerance: 0.012
+  pull_radius: 0.05
+  pull_strength: 0.7
+  pull_speed: 0.15
+  hold_gap: 0.004
+  hold_time_s: 0.1
+ik:
+  position_cost: 1.0
+  orientation_cost: 0.15
+  posture_cost: 0.002
+  velocity_scale: 0.8
+  max_acceleration: 25.0
+  brake_share: 0.3
+  limit_margin: 0.02
+  singular_threshold: 0.035
+  singular_damping: 0.15
+  damping: 0.0001
+  collision_distance: 0.02
+  collision_detection: 0.15
+  approach_rate: 12.0
+  table_approach_rate: 8.0
+  finger_table_distance: 0.003
+safety:
+  stale_fault_s: 0.3
+  tracking_grace_s: 0.15
+  max_hand_speed: 6.0
+  max_hand_turn: 25.0
+  max_gap_move: 0.15
+  max_gap_turn: 0.8
+  following_fault: 0.35
+  fault_delay_s: 0.2
+  reset_speed: 0.6
+  reset_timeout_s: 8.0
+  hold_reset_s: 0.8
+recording:
+  cameras:
+  - overhead
+  - wrist_left
+  - wrist_right
+  width: 640
+  height: 480
+  min_seconds: 1.0
+  codec: h264
+  preview_quality: 70
+server:
+  host: 0.0.0.0
+  http_port: 8765
+  https_port: 8766
+  state_hz: 120
+metrics:
+  limit_eps: 0.005
+  unreachable_m: 0.02
+  max_minutes: 20
+augment:
+  near_object: 0.06
+  near_goal: 0.08
+  lifted: 0.03
+  match: 0.05
+  speed: 0.3
+  turn: 1.5
+  tries: 4
+  min_free_gb: 2.5

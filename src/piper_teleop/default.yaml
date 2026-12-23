@@ -1,0 +1,108 @@
+# Every tunable of the pipeline. Override with --config my.yaml or --set ik.orientation_cost=0.3
+
+timing:
+  physics_hz: 480        # must be a multiple of control_hz
+  control_hz: 120        # must be a multiple of record_hz
+  record_hz: 30
+
+scene:
+  task: cubes            # cubes: both cubes into the bin. tray: carry a tray with both hands
+  randomize: 0.0         # objects start up to this far from their usual place, in x and y [m]
+  randomize_yaw: 0.0     # and turned by up to this angle [rad]
+  seed: -1               # the same number gives the same starts in every run; -1 is random
+  arm_height: 0.12       # pedestal height [m]; lifts the arms so the gripper can point straight down
+  arm_spacing: 0.50      # distance between the two bases [m]
+  gripper_kp: 400.0      # finger stiffness [N/m]; grip force = kp * squeeze, capped by gripper_force
+  gripper_force: 20.0    # [N]
+  velocity_feedforward: true   # cancels the lag caused by the servo damping term
+  friction_band: 0.005   # joint error at which friction is fully compensated [rad]; 0 disables it
+  home: [0.0, 1.835, -1.03, 0.0, 0.855, 0.0]   # joint1..6 [rad], used for both arms
+
+mapping:
+  scale: 1.0             # robot metres per controller metre
+  scale_min: 0.25
+  scale_max: 2.0
+  grip_on: 0.6           # squeeze value that engages the clutch
+  grip_off: 0.4          # squeeze value that releases it
+  gripper_sync: 0.08     # trigger must come this close to the held gripper value to take over
+  filter_min_cutoff: 8.0 # One-Euro filter [Hz]; lower is smoother but slower. 0 disables it
+  filter_beta: 40.0      # raises the cutoff with hand speed, so fast motion is not delayed
+  leash: 0.15            # largest gap between target and arm before the anchor slips [m]
+  leash_angle: 1.2       # the same for orientation [rad]
+  contact_gap: 0.015     # commanded minus measured fingertip position at which the arm stops pushing harder [m]
+  contact_lag_s: 0.12    # extra gap allowed per m/s of fingertip speed, so servo lag is not taken for contact
+  predict_max_s: 0.015   # longest time a target is carried on between two headset poses
+  workspace_min: [0.05, -0.65, 0.02]   # box for the fingertip target, world frame [m]
+  workspace_max: [0.75, 0.65, 0.60]
+
+assist:
+  mode: cue              # off, cue (show when the fingers are around an object), pull (also move onto it)
+  range: 0.12            # nearest object further away than this is ignored [m]
+  tolerance: 0.012       # largest miss along and across the fingers that counts as aligned [m]
+  pull_radius: 0.05      # the pull starts this far from the grasp point [m]
+  pull_strength: 0.7     # share of a small miss that is corrected; must stay below 1 so the hand keeps control
+  pull_speed: 0.15       # fastest change of the correction [m/s]
+  hold_gap: 0.004        # fingers stopped this far before their command are holding something [m]
+  hold_time_s: 0.1
+
+ik:
+  position_cost: 1.0
+  orientation_cost: 0.15 # position wins when the Piper wrist cannot do both
+  posture_cost: 0.002    # pull towards home; picks the elbow and resolves the null space near singularities
+  velocity_scale: 0.8    # fraction of the Piper joint speed ratings
+  max_acceleration: 25.0 # joint acceleration of the command [rad/s^2]; also sets the stopping distance
+  brake_share: 0.3       # share of that used to slow down before the target; higher is quicker, too high swings
+  close_rate: 40.0       # speed per metre of gap close to the target [1/s]; keep close_rate * blend_s below 0.5, or the arm can swing
+  blend_s: 0.01          # time over which the arm takes on a new target speed [s]; longer is smoother but lags. 0 disables it
+  smooth_cost: 0.05      # price of changing a joint velocity; above 0.1 the wrist swings after quick turns. 0 disables it
+  limit_margin: 0.02     # distance kept from each joint limit [rad]
+  singular_threshold: 0.035  # damping starts when the smallest singular value drops below this
+  singular_damping: 0.15     # damping cost reached at an exact singularity
+  damping: 1.0e-4
+  collision_distance: 0.02   # gap kept between the shapes that cover the arms, and to fixed objects [m]
+  collision_detection: 0.15  # gap at which avoidance becomes active [m]
+  approach_rate: 12.0        # closing speed allowed per metre of free gap [1/s]; must stay within what the arms can brake
+  table_approach_rate: 8.0   # the same for the fingers above the table
+  finger_table_distance: 0.003  # gap kept between the fingertips and the table; covers the sag of the arm [m]
+
+safety:
+  stale_fault_s: 0.3     # no controller data for this long: fault. The arms already stop following at the first gap
+  tracking_grace_s: 0.15 # tracking lost for this long: release that arm
+  max_hand_speed: 6.0    # faster pose changes are treated as tracking glitches [m/s]
+  max_hand_turn: 25.0    # [rad/s]
+  max_gap_move: 0.15     # largest move accepted across a gap in the data [m]
+  max_gap_turn: 0.8      # [rad]
+  following_fault: 0.35  # joint error between command and arm that means something is wrong [rad]
+  fault_delay_s: 0.2     # how long a following or IK failure must last to fault
+  reset_speed: 0.6       # joint speed when returning home [rad/s]
+  reset_timeout_s: 8.0
+  hold_reset_s: 0.8      # hold B this long to reset
+
+recording:
+  cameras: [overhead, wrist_left, wrist_right]
+  width: 640
+  height: 480
+  min_seconds: 1.0       # shorter episodes, and those in which no arm moved, are not saved
+  codec: h264
+  preview_quality: 70
+
+server:
+  host: 0.0.0.0
+  http_port: 8765        # used over USB: adb reverse makes it localhost on the headset
+  https_port: 8766       # used over Wi-Fi: WebXR needs a secure page
+  state_hz: 120         # the page draws the newest state; at 60 the arm is often one headset frame later
+
+metrics:
+  limit_eps: 0.005       # joint counted as at its limit within this distance of the margin [rad]
+  unreachable_m: 0.02    # IK miss: solved pose further than this from the target [m]
+  max_minutes: 20        # telemetry kept in memory; older rows are dropped
+
+augment:                 # piper-teleop augment; today's values apply, not those stored with the source dataset
+  near_object: 0.06      # the last part of the reach that moves rigidly with the object [m]
+  near_goal: 0.08        # the last part of the carry that stays where it was recorded [m]
+  lifted: 0.03           # height from which a held object may be steered back to the recorded path [m]
+  match: 0.05            # a grasp further than this from every object makes the source episode unusable [m]
+  speed: 0.3             # added motion is slowed down to this [m/s]
+  turn: 1.5              # [rad/s]
+  tries: 4               # attempts allowed per wanted episode
+  min_free_gb: 2.5       # stop before less disk than this would be left
