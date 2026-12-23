@@ -77,7 +77,11 @@ uv run piper-teleop quality datasets/cubes --rules strict    # verdict and reaso
 uv run piper-teleop augment datasets/cubes --out datasets/cubes_many --count 50
 ```
 
-X starts and saves an episode. `augment` makes new episodes in simulation: it moves the objects, adapts the recorded motion and keeps only the runs that complete the task. The idea is from [MimicGen](https://arxiv.org/abs/2310.17596).
+X starts and saves an episode. Without a headset, `uv run piper-teleop replay pick_place --record` records the scripted hands instead. The strict rules reject that take, because the script waits a lot.
+
+Six takes recorded with a Quest 3 are in [data/cubes](data/cubes) (1.8 minutes, 49 MB). `check`, `quality` and `augment` work on that folder too.
+
+`augment` makes new episodes in simulation: it moves the objects, adapts the recorded motion and keeps only the runs that complete the task. The idea is from [MimicGen](https://arxiv.org/abs/2310.17596).
 
 The format is LeRobot v3.0. The order is always left arm, then right arm.
 

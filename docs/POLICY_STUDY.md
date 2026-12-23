@@ -33,7 +33,7 @@ Over the first two columns the generated episodes add 72 points (95 % interval 6
 ```bash
 cd studies/policy
 D=../../runs/policy                                                   # needs about 4 GB
-python generate.py ../../datasets/my_demos $D/data/demos 50 0.06 0.3 1   # recorded takes first, then generated ones
+python generate.py ../../data/cubes $D/data/demos 50 0.06 0.3 1   # recorded takes first, then generated ones
 python prepare.py $D/data $D/cache
 python train.py B50 0 --cache $D/cache --out $D/results --steps 15000    # and A6; needs a GPU and a CUDA build of PyTorch
 python evaluate.py $D/results/B50_s0/final.pt --out $D/eval --jobs 3
